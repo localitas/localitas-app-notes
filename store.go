@@ -2,15 +2,14 @@ package notes
 
 import (
 	"context"
-	"crypto/rand"
 	"database/sql"
-	"encoding/hex"
 	"errors"
 	"fmt"
 	"strings"
 	"time"
 
 	_ "github.com/localitas/localitas-go"
+	"github.com/oklog/ulid/v2"
 )
 
 const DatabaseName = "notes"
@@ -164,11 +163,7 @@ func (s *Store) Search(ctx context.Context, userID, query string, limit int) ([]
 }
 
 func newNoteID() string {
-	var b [16]byte
-	if _, err := rand.Read(b[:]); err != nil {
-		return fmt.Sprintf("%d", time.Now().UTC().UnixNano())
-	}
-	return hex.EncodeToString(b[:])
+	return ulid.Make().String()
 }
 
 func extractSummary(content string) string {

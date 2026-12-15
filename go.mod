@@ -5,6 +5,8 @@ go 1.27.1
 require (
 	github.com/dop251/goja v0.0.0-20260311135729-065cd970411c
 	github.com/localitas/localitas-go v0.1.12
+	github.com/mattn/go-sqlite3 v1.14.47
+	github.com/oklog/ulid/v2 v2.1.1
 	github.com/urfave/cli/v3 v3.9.1
 )
 
