@@ -28,6 +28,23 @@ func NewPythonRunner(baseURL, token string) *PythonRunner {
 	}
 }
 
+type asPersonKey struct{}
+
+// AsPerson is ctx of a person's request: identity, which core forwarded
+// with it, is what their code runs in core's shell as.
+func AsPerson(ctx context.Context, identity string) context.Context {
+	return context.WithValue(ctx, asPersonKey{}, identity)
+}
+
+// bearer is who code run at ctx runs as: the person whose request it is
+// (AsPerson), else the app.
+func (p *PythonRunner) bearer(ctx context.Context) string {
+	if identity, ok := ctx.Value(asPersonKey{}).(string); ok && identity != "" {
+		return identity
+	}
+	return p.token
+}
+
 type pythonExecResponse struct {
 	Output string `json:"output"`
 	Error  string `json:"error,omitempty"`
@@ -50,8 +67,8 @@ func (p *PythonRunner) Execute(ctx context.Context, code string, variables map[s
 		return "", err
 	}
 	req.Header.Set("Content-Type", "application/json")
-	if p.token != "" {
-		req.Header.Set("Authorization", "Bearer "+p.token)
+	if bearer := p.bearer(ctx); bearer != "" {
+		req.Header.Set("Authorization", "Bearer "+bearer)
 	}
 
 	resp, err := p.httpClient.Do(req)

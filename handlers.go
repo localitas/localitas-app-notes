@@ -107,7 +107,7 @@ func (h *handler) handleSearch(w http.ResponseWriter, r *http.Request) {
 
 func (h *handler) handleExecute(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
-	results, err := h.app.Store.ExecuteAllBlocks(r.Context(), client.GetUserID(r.Context()), id)
+	results, err := h.app.Store.ExecuteAllBlocks(AsPerson(r.Context(), client.TokenFromRequest(r)), client.GetUserID(r.Context()), id)
 	if err != nil {
 		writeStoreErr(w, r, err)
 		return
@@ -118,7 +118,7 @@ func (h *handler) handleExecute(w http.ResponseWriter, r *http.Request) {
 func (h *handler) handleExecuteBlock(w http.ResponseWriter, r *http.Request) {
 	id := r.PathValue("id")
 	blockID := r.PathValue("blockID")
-	result, err := h.app.Store.ExecuteSingleBlock(r.Context(), client.GetUserID(r.Context()), id, blockID)
+	result, err := h.app.Store.ExecuteSingleBlock(AsPerson(r.Context(), client.TokenFromRequest(r)), client.GetUserID(r.Context()), id, blockID)
 	if err != nil {
 		writeStoreErr(w, r, err)
 		return

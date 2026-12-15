@@ -31,6 +31,25 @@ func TestPythonVariables(t *testing.T) {
 	}
 }
 
+// A person's code runs in core's shell as that person, with the identity
+// core forwarded with their request; the app's own token is not used.
+func TestPythonRunner_RunsAPersonsCodeAsThem(t *testing.T) {
+	bearers := make(chan string, 1)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		bearers <- r.Header.Get("Authorization")
+		json.NewEncoder(w).Encode(pythonExecResponse{Output: "ok"})
+	}))
+	defer srv.Close()
+
+	runner := NewPythonRunner(srv.URL, "lt_app")
+	if _, err := runner.Execute(AsPerson(context.Background(), "alices-identity"), "print(1)", nil, nil); err != nil {
+		t.Fatal(err)
+	}
+	if got := <-bearers; got != "Bearer alices-identity" {
+		t.Fatalf("a person's code ran in core's shell with %q, want as the person", got)
+	}
+}
+
 func TestPythonRunner_Execute(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/execute" {
