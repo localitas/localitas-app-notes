@@ -81,6 +81,7 @@ func (a *App) RegisterRoutes(mux *http.ServeMux) {
 	p := &partialHandler{app: a}
 
 	mux.HandleFunc("GET /{$}", a.handleIndex)
+	mux.Handle("GET /static/", staticFiles)
 	mux.HandleFunc("GET /swagger.json", HandleSwagger)
 	mux.HandleFunc("GET /help.md", handleHelpMarkdown)
 	// Every note route acts for the user core vouches for; one without a
